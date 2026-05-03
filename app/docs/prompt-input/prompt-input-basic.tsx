@@ -38,13 +38,14 @@ export function PromptInputBasic() {
       <PromptInputTextarea placeholder="Ask me anything..." />
       <PromptInputActions className="justify-end pt-2">
         <PromptInputAction
-          tooltip={isLoading ? "Stop generation" : "Send message"}
+          tooltip={isLoading ? "Stop generation" : input.trim() ? "Send message" : "Type something first"}
         >
           <Button
             variant="default"
             size="icon"
             className="h-8 w-8 rounded-full"
             onClick={handleSubmit}
+            disabled={!input.trim() || isLoading}
           >
             {isLoading ? (
               <Square className="size-5 fill-current" />

@@ -24,6 +24,7 @@ type PromptInputContextType = {
   onSubmit?: () => void
   disabled?: boolean
   textareaRef: React.RefObject<HTMLTextAreaElement | null>
+  minHeight?: number
 }
 
 const PromptInputContext = createContext<PromptInputContextType>({
@@ -31,6 +32,7 @@ const PromptInputContext = createContext<PromptInputContextType>({
   value: "",
   setValue: () => {},
   maxHeight: 240,
+  minHeight: 44,
   onSubmit: undefined,
   disabled: false,
   textareaRef: React.createRef<HTMLTextAreaElement>(),
@@ -45,6 +47,7 @@ export type PromptInputProps = {
   value?: string
   onValueChange?: (value: string) => void
   maxHeight?: number | string
+  minHeight?: number
   onSubmit?: () => void
   children: React.ReactNode
   className?: string
@@ -55,6 +58,7 @@ function PromptInput({
   className,
   isLoading = false,
   maxHeight = 240,
+  minHeight = 44,
   value,
   onValueChange,
   onSubmit,
@@ -72,7 +76,7 @@ function PromptInput({
   }
 
   const handleClick: React.MouseEventHandler<HTMLDivElement> = (e) => {
-    if (!disabled) textareaRef.current?.focus()
+    if (!disabled && !isLoading) textareaRef.current?.focus()
     onClick?.(e)
   }
 
@@ -84,6 +88,7 @@ function PromptInput({
           value: value ?? internalValue,
           setValue: onValueChange ?? handleChange,
           maxHeight,
+          minHeight,
           onSubmit,
           disabled,
           textareaRef,
@@ -115,18 +120,28 @@ function PromptInputTextarea({
   disableAutosize = false,
   ...props
 }: PromptInputTextareaProps) {
-  const { value, setValue, maxHeight, onSubmit, disabled, textareaRef } =
-    usePromptInput()
+  const {
+    value,
+    setValue,
+    maxHeight,
+    minHeight,
+    onSubmit,
+    disabled,
+    isLoading,
+    textareaRef,
+  } = usePromptInput()
 
   const adjustHeight = (el: HTMLTextAreaElement | null) => {
     if (!el || disableAutosize) return
 
     el.style.height = "auto"
 
+    const targetHeight = Math.max(el.scrollHeight, minHeight || 44)
+
     if (typeof maxHeight === "number") {
-      el.style.height = `${Math.min(el.scrollHeight, maxHeight)}px`
+      el.style.height = `${Math.min(targetHeight, maxHeight)}px`
     } else {
-      el.style.height = `min(${el.scrollHeight}px, ${maxHeight})`
+      el.style.height = `min(${targetHeight}px, ${maxHeight})`
     }
   }
 
@@ -141,13 +156,15 @@ function PromptInputTextarea({
     const el = textareaRef.current
     el.style.height = "auto"
 
+    const targetHeight = Math.max(el.scrollHeight, minHeight || 44)
+
     if (typeof maxHeight === "number") {
-      el.style.height = `${Math.min(el.scrollHeight, maxHeight)}px`
+      el.style.height = `${Math.min(targetHeight, maxHeight)}px`
     } else {
-      el.style.height = `min(${el.scrollHeight}px, ${maxHeight})`
+      el.style.height = `min(${targetHeight}px, ${maxHeight})`
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value, maxHeight, disableAutosize])
+  }, [value, maxHeight, minHeight, disableAutosize])
 
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     adjustHeight(e.target)
@@ -155,7 +172,7 @@ function PromptInputTextarea({
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey && !disabled && !isLoading) {
       e.preventDefault()
       onSubmit?.()
     }
@@ -207,13 +224,13 @@ function PromptInputAction({
   side = "top",
   ...props
 }: PromptInputActionProps) {
-  const { disabled } = usePromptInput()
+  const { disabled, isLoading } = usePromptInput()
 
   return (
     <Tooltip {...props}>
       <TooltipTrigger
         asChild
-        disabled={disabled}
+        disabled={disabled || isLoading}
         onClick={(event) => event.stopPropagation()}
       >
         {children}

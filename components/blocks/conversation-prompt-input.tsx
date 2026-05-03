@@ -258,18 +258,22 @@ function ConversationPromptInput() {
                   </Button>
                 </PromptInputAction>
 
-                <Button
-                  size="icon"
-                  disabled={!prompt.trim() || isLoading}
-                  onClick={handleSubmit}
-                  className="size-9 rounded-full"
+                <PromptInputAction
+                  tooltip={isLoading ? "Stop generation" : prompt.trim() ? "Send message" : "Type something first"}
                 >
-                  {!isLoading ? (
-                    <ArrowUp size={18} />
-                  ) : (
-                    <span className="size-3 rounded-xs bg-white" />
-                  )}
-                </Button>
+                  <Button
+                    size="icon"
+                    disabled={!prompt.trim() || isLoading}
+                    onClick={handleSubmit}
+                    className="size-9 rounded-full"
+                  >
+                    {!isLoading ? (
+                      <ArrowUp size={18} />
+                    ) : (
+                      <span className="size-3 rounded-xs bg-white" />
+                    )}
+                  </Button>
+                </PromptInputAction>
               </div>
             </PromptInputActions>
           </div>
