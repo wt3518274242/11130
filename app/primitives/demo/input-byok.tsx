@@ -2,14 +2,11 @@
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { useApiKey } from "@/hooks/use-api-key"
-import { useState } from "react"
+import { apiKeyManager, useApiKey } from "@/hooks/use-api-key"
+import { useEffect, useState } from "react"
 
 export function getOpenAIApiKey(): string | null {
-  if (typeof window !== "undefined") {
-    return localStorage.getItem("OPENAI_API_KEY")
-  }
-  return null
+  return apiKeyManager.getApiKey()
 }
 
 function maskApiKey(apiKey: string | null) {
@@ -19,20 +16,35 @@ function maskApiKey(apiKey: string | null) {
 
 export function InputByok() {
   const { apiKey, hasApiKey, saveApiKey, deleteApiKey } = useApiKey()
-  const [inputValue, setInputValue] = useState(
-    maskApiKey(getOpenAIApiKey()) || ""
-  )
+  const [inputValue, setInputValue] = useState("")
+  const [isEditing, setIsEditing] = useState(false)
+
+  useEffect(() => {
+    if (!isEditing) {
+      if (apiKey) {
+        setInputValue(maskApiKey(apiKey))
+      } else {
+        setInputValue("")
+      }
+    }
+  }, [apiKey, isEditing])
 
   const handleSave = () => {
     if (inputValue.trim()) {
       saveApiKey(inputValue.trim())
-      setInputValue(maskApiKey(getOpenAIApiKey()))
+      setIsEditing(false)
     }
   }
 
   const handleDelete = () => {
     deleteApiKey()
     setInputValue("")
+    setIsEditing(false)
+  }
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setInputValue(e.target.value)
+    setIsEditing(true)
   }
 
   return (
@@ -41,7 +53,7 @@ export function InputByok() {
         <Input
           placeholder="OPENAI_API_KEY"
           value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
+          onChange={handleInputChange}
         />
         {inputValue && (
           <div className="absolute top-[2px] right-0.5">

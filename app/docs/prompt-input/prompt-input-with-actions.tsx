@@ -90,13 +90,14 @@ export function PromptInputWithActions() {
         </PromptInputAction>
 
         <PromptInputAction
-          tooltip={isLoading ? "Stop generation" : "Send message"}
+          tooltip={isLoading ? "Stop generation" : (input.trim() || files.length > 0) ? "Send message" : "Type something or attach files first"}
         >
           <Button
             variant="default"
             size="icon"
             className="h-8 w-8 rounded-full"
             onClick={handleSubmit}
+            disabled={(!input.trim() && files.length === 0) || isLoading}
           >
             {isLoading ? (
               <Square className="size-5 fill-current" />

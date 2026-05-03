@@ -13,6 +13,7 @@ import {
 } from "@/components/prompt-kit/message"
 import {
   PromptInput,
+  PromptInputAction,
   PromptInputActions,
   PromptInputTextarea,
 } from "@/components/prompt-kit/prompt-input"
@@ -218,20 +219,30 @@ function ToolCallingChatbot() {
             <PromptInputActions className="mt-3 flex w-full items-center justify-between gap-2 p-2">
               <div />
               <div className="flex items-center gap-2">
-                <Button
-                  size="icon"
-                  disabled={
-                    !input.trim() || (status !== "ready" && status !== "error")
+                <PromptInputAction
+                  tooltip={
+                    status !== "ready" && status !== "error"
+                      ? "Stop generation"
+                      : input.trim()
+                      ? "Send message"
+                      : "Type something first"
                   }
-                  onClick={handleSubmit}
-                  className="size-9 rounded-full"
                 >
-                  {status === "ready" || status === "error" ? (
-                    <ArrowUp size={18} />
-                  ) : (
-                    <span className="size-3 rounded-xs bg-white" />
-                  )}
-                </Button>
+                  <Button
+                    size="icon"
+                    disabled={
+                      !input.trim() || (status !== "ready" && status !== "error")
+                    }
+                    onClick={handleSubmit}
+                    className="size-9 rounded-full"
+                  >
+                    {status === "ready" || status === "error" ? (
+                      <ArrowUp size={18} />
+                    ) : (
+                      <span className="size-3 rounded-xs bg-white" />
+                    )}
+                  </Button>
+                </PromptInputAction>
               </div>
             </PromptInputActions>
           </div>
