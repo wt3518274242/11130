@@ -2,6 +2,9 @@ import ComponentCodePreview from "@/components/app/component-code-preview"
 import { generateMetadata } from "../utils/metadata"
 import { PromptInputBasic } from "./prompt-input-basic"
 import { PromptInputWithActions } from "./prompt-input-with-actions"
+import { PromptInputStates } from "./prompt-input-states"
+import { PromptInputAutoHeight } from "./prompt-input-auto-height"
+import { PromptInputEdgeCases } from "./prompt-input-edge-cases"
 
 export const metadata = generateMetadata(
   "Prompt Input",
@@ -11,6 +14,13 @@ export const metadata = generateMetadata(
 # Prompt Input
 
 An AI Input that allows users to enter and submit text to an AI model.
+
+## Key Features
+
+- **Auto-height**: Automatically expands as the user types more lines
+- **Enter to submit**: Press Enter to submit, Shift+Enter for new lines
+- **Loading & Disabled states**: Proper handling of loading and disabled states
+- **Action tooltips**: Built-in tooltip support for action buttons
 
 ## Examples
 
@@ -29,6 +39,39 @@ You can use `PromptInputActions` to add actions with tooltips to the `PromptInpu
 <ComponentCodePreview
   component={<PromptInputWithActions />}
   filePath="app/docs/prompt-input/prompt-input-with-actions.tsx"
+  classNameComponentContainer="p-8"
+/>
+
+### States: Loading & Disabled
+
+The `PromptInput` component supports `isLoading` and `disabled` states. When either state is active:
+- The Enter key will not trigger submission
+- Action buttons with tooltips will be disabled
+- The input will not receive focus on click
+
+<ComponentCodePreview
+  component={<PromptInputStates />}
+  filePath="app/docs/prompt-input/prompt-input-states.tsx"
+  classNameComponentContainer="p-8"
+/>
+
+### Auto-height behavior
+
+The textarea automatically adjusts its height based on content. Use `maxHeight` to limit the maximum height, and `minHeight` to set a minimum height.
+
+<ComponentCodePreview
+  component={<PromptInputAutoHeight />}
+  filePath="app/docs/prompt-input/prompt-input-auto-height.tsx"
+  classNameComponentContainer="p-8"
+/>
+
+### Edge cases & button behavior
+
+Demonstrates edge cases like empty input, whitespace-only input, and button tooltip behavior.
+
+<ComponentCodePreview
+  component={<PromptInputEdgeCases />}
+  filePath="app/docs/prompt-input/prompt-input-edge-cases.tsx"
   classNameComponentContainer="p-8"
 />
 
@@ -70,41 +113,50 @@ You can use `PromptInputActions` to add actions with tooltips to the `PromptInpu
 
 ### PromptInput
 
-| Prop          | Type                    | Default | Description                                     |
-| :------------ | :---------------------- | :------ | :---------------------------------------------- |
-| isLoading     | boolean                 | false   | Loading state of the input                      |
-| value         | string                  |         | Controlled value of the input                   |
-| onValueChange | (value: string) => void |         | Callback when input value changes               |
-| maxHeight     | number \| string        | 240     | Maximum height of the textarea in pixels        |
-| onSubmit      | () => void              |         | Callback when form is submitted (Enter pressed) |
-| children      | React.ReactNode         |         | Child components to render                      |
-| className     | string                  |         | Additional CSS classes                          |
+| Prop          | Type                    | Default | Description                                                           |
+| :------------ | :---------------------- | :------ | :-------------------------------------------------------------------- |
+| isLoading     | boolean                 | false   | Loading state. Disables Enter submission, focus, and action buttons  |
+| value         | string                  | ""      | Controlled value of the input                                         |
+| onValueChange | (value: string) => void |         | Callback when input value changes                                     |
+| maxHeight     | number \| string        | 240     | Maximum height of the textarea (in pixels if number, or CSS value)   |
+| minHeight     | number                  | 44      | Minimum height of the textarea in pixels                              |
+| onSubmit      | () => void              |         | Callback when form is submitted (Enter pressed, not disabled/loading)|
+| disabled      | boolean                 | false   | Disabled state. Disables all interactions                              |
+| children      | React.ReactNode         |         | Child components to render (PromptInputTextarea, PromptInputActions) |
+| className     | string                  |         | Additional CSS classes                                                 |
+| ...props      | `React.ComponentProps<"div">` |         | All other div props are supported                                      |
 
 ### PromptInputTextarea
 
-| Prop            | Type                               | Default | Description                            |
-| :-------------- | :--------------------------------- | :------ | :------------------------------------- |
-| disableAutosize | boolean                            | false   | Disable automatic height adjustment    |
-| className       | string                             |         | Additional CSS classes                 |
-| onKeyDown       | (e: KeyboardEvent) => void         |         | Keyboard event handler                 |
-| disabled        | boolean                            | false   | Disable the textarea input             |
-| ...props        | `React.ComponentProps<"textarea">` |         | All other textarea props are supported |
+| Prop            | Type                               | Default | Description                                        |
+| :-------------- | :--------------------------------- | :------ | :------------------------------------------------- |
+| disableAutosize | boolean                            | false   | Disable automatic height adjustment                |
+| className       | string                             |         | Additional CSS classes                              |
+| onKeyDown       | (e: KeyboardEvent) => void         |         | Keyboard event handler                              |
+| placeholder     | string                             |         | Placeholder text                                    |
+| ...props        | `React.ComponentProps<"textarea">` |         | All other textarea props are supported              |
+
+**Keyboard Behavior:**
+- `Enter` (without Shift): Triggers `onSubmit` when not disabled/loading
+- `Shift + Enter`: Creates a new line (always works)
 
 ### PromptInputActions
 
-| Prop      | Type                                   | Default | Description                       |
-| :-------- | :------------------------------------- | :------ | :-------------------------------- |
-| children  | React.ReactNode                        |         | Child components to render        |
-| className | string                                 |         | Additional CSS classes            |
-| ...props  | `React.HTMLAttributes<HTMLDivElement>` |         | All other div props are supported |
+| Prop      | Type                                   | Default | Description                                  |
+| :-------- | :------------------------------------- | :------ | :------------------------------------------- |
+| children  | React.ReactNode                        |         | Child components to render (PromptInputAction)|
+| className | string                                 |         | Additional CSS classes                        |
+| ...props  | `React.HTMLAttributes<HTMLDivElement>` |         | All other div props are supported             |
 
 ### PromptInputAction
 
-| Prop      | Type                                   | Default | Description                                     |
-| :-------- | :------------------------------------- | :------ | :---------------------------------------------- |
-| tooltip   | React.ReactNode                        |         | Content to show in the tooltip                  |
-| children  | React.ReactNode                        |         | Child component to trigger the tooltip          |
-| className | string                                 |         | Additional CSS classes for the tooltip          |
-| side      | "top" \| "bottom" \| "left" \| "right" | "top"   | Position of the tooltip relative to the trigger |
-| disabled  | boolean                                | false   | Disable the tooltip trigger                     |
-| ...props  | `React.ComponentProps<typeof Tooltip>` |         | All other Tooltip component props are supported |
+| Prop      | Type                                   | Default | Description                                                             |
+| :-------- | :------------------------------------- | :------ | :---------------------------------------------------------------------- |
+| tooltip   | React.ReactNode                        |         | Content to show in the tooltip                                          |
+| children  | React.ReactNode                        |         | Child component to trigger the tooltip (usually a Button)              |
+| className | string                                 |         | Additional CSS classes for the tooltip content                          |
+| side      | "top" \| "bottom" \| "left" \| "right" | "top"   | Position of the tooltip relative to the trigger                         |
+| delayDuration | number                            | 0       | Delay in milliseconds before the tooltip appears                        |
+| ...props  | `React.ComponentProps<typeof Tooltip>` |         | All other Tooltip component props are supported                          |
+
+**Note:** The tooltip trigger is automatically disabled when the parent `PromptInput` is in `disabled` or `isLoading` state.
